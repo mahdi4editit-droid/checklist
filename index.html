@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>چک‌لیست مطالعه هوشمند</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+        }
+
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            margin: 0;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, #e0e7ff 0%, #f3f4f6 100%);
+            min-height: 100vh;
+        }
+
+        /* Animated Mesh Background */
+        .bg-animate {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: #f3f4f6;
+            overflow: hidden;
+        }
+
+        .blob {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: linear-gradient(180deg, rgba(99, 102, 241, 0.2) 0%, rgba(168, 85, 247, 0.2) 100%);
+            filter: blur(80px);
+            border-radius: 50%;
+            z-index: -1;
+            animation: move 25s infinite alternate;
+        }
+
+        .blob-2 {
+            background: linear-gradient(180deg, rgba(244, 63, 94, 0.15) 0%, rgba(251, 146, 60, 0.15) 100%);
+            width: 600px;
+            height: 600px;
+            right: -100px;
+            top: -100px;
+            animation-duration: 30s;
+            animation-delay: -5s;
+        }
+
+        @keyframes move {
+            from { transform: translate(-10%, -10%) rotate(0deg); }
+            to { transform: translate(20%, 20%) rotate(360deg); }
+        }
+
+        /* Glassmorphism Effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .progress-ring {
+            transition: stroke-dashoffset 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        .task-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .task-card:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .checked-text {
+            text-decoration: line-through;
+            color: #9ca3af;
+            opacity: 0.7;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="py-10 px-4">
+    <!-- Animated background elements -->
+    <div class="bg-animate">
+        <div class="blob"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <div class="max-w-md mx-auto glass rounded-[2.5rem] shadow-2xl overflow-hidden border border-white/50">
+        <!-- Header -->
+        <div class="bg-gradient-to-br from-indigo-600 to-purple-600 p-8 text-white text-center relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full">
+                    <circle cx="10" cy="10" r="2" fill="white" />
+                    <circle cx="90" cy="20" r="3" fill="white" />
+                    <circle cx="50" cy="80" r="2" fill="white" />
+                </svg>
+            </div>
+            
+            <h1 class="text-3xl font-bold mb-1 tracking-tight">📋 چک‌لیست مطالعه</h1>
+            <p class="text-indigo-100 text-sm font-light opacity-90">برنامه ریزی ۲:۳۰ تا ۹:۰۰</p>
+            
+            <!-- Progress Section -->
+            <div class="mt-8 flex flex-col items-center">
+                <div class="relative inline-flex items-center justify-center">
+                    <svg class="w-28 h-28">
+                        <circle class="text-indigo-900/20" stroke-width="6" stroke="currentColor" fill="transparent" r="48" cx="56" cy="56" />
+                        <circle id="progress-circle" class="text-white progress-ring" stroke-width="8" stroke-dasharray="301.6" stroke-dashoffset="301.6" stroke-linecap="round" stroke="currentColor" fill="transparent" r="48" cx="56" cy="56" />
+                    </svg>
+                    <div class="absolute flex flex-col items-center">
+                        <span id="progress-text" class="text-2xl font-black">۰٪</span>
+                        <span class="text-[10px] uppercase tracking-widest opacity-70">پیشرفت</span>
+                    </div>
+                </div>
+                <p id="status-message" class="mt-4 px-4 py-1.5 bg-white/10 rounded-full text-xs font-medium backdrop-blur-sm">بزن بریم برای شروع! 🚀</p>
+            </div>
+        </div>
+
+        <!-- Checklist -->
+        <div class="p-6 space-y-4 max-h-[500px] overflow-y-auto" id="checklist-container">
+            <!-- Items will be generated by JS -->
+        </div>
+
+        <!-- Footer -->
+        <div class="p-6 bg-white/30 border-t border-white/20 text-center">
+            <button onclick="resetApp()" class="px-6 py-2 bg-gray-200/50 hover:bg-red-100 hover:text-red-600 rounded-full text-xs font-bold transition-all duration-300 text-gray-500">
+                پاکسازی و شروع مجدد
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const tasks = [
+            { time: "۲:۳۰ – ۳:۲۰", title: "درس ۳", desc: "بارم ۳.۵", important: false },
+            { time: "۳:۲۰ – ۳:۳۰", title: "☕ استراحت کوتاه", desc: "کمی آب بنوش و حرکات کششی انجام بده", isRest: true },
+            { time: "۳:۳۰ – ۴:۲۰", title: "درس ۴ + ۵", desc: "بارم ۲.۵ + ۱.۵", important: false },
+            { time: "۴:۲۰ – ۵:۱۰", title: "درس ۶", desc: "بارم ۴.۵، مهم‌ترین بخش کتاب", important: true },
+            { time: "۵:۱۰ – ۵:۲۰", title: "☕ استراحت کوتاه", desc: "ذهنت رو آزاد کن", isRest: true },
+            { time: "۵:۲۰ – ۶:۱۰", title: "درس ۷", desc: "بارم ۳", important: false },
+            { time: "۶:۱۰ – ۶:۴۰", title: "درس ۸", desc: "۷ سؤال مشخص، بارم ۲.۵", important: false },
+            { time: "۶:۴۰ – ۷:۱۰", title: "درس ۱", desc: "بارم ۱.۵", important: false },
+            { time: "۷:۱۰ – ۷:۴۰", title: "درس ۲", desc: "بارم ۱", important: false },
+            { time: "۷:۴۰ – ۸:۲۰", title: "مرور درس‌های پر بارم", desc: "تمرکز روی دروس ۶، ۳، ۷، ۴، ۸", important: true },
+            { time: "۸:۲۰ – ۹:۰۰", title: "مرور کل کتاب", desc: "خلاصه‌نویسی نهایی و رفع اشکال", important: false }
+        ];
+
+        const container = document.getElementById('checklist-container');
+        const progressCircle = document.getElementById('progress-circle');
+        const progressText = document.getElementById('progress-text');
+        const statusMessage = document.getElementById('status-message');
+        const radius = 48;
+        const circumference = 2 * Math.PI * radius;
+
+        let completedTasks = new Set();
+
+        function init() {
+            container.innerHTML = '';
+            tasks.forEach((task, index) => {
+                const card = document.createElement('div');
+                const isCompleted = completedTasks.has(index);
+                
+                card.className = `task-card p-5 rounded-3xl flex items-center gap-4 cursor-pointer glass border border-white/40 shadow-sm ${task.isRest ? 'bg-orange-50/50' : ''}`;
+                card.onclick = () => toggleTask(index);
+                
+                card.innerHTML = `
+                    <div class="flex-shrink-0 w-8 h-8 rounded-xl border-2 border-indigo-400 flex items-center justify-center transition-all duration-300 ${isCompleted ? 'bg-indigo-500 border-indigo-500 shadow-lg shadow-indigo-200' : 'bg-white'}" id="checkbox-${index}">
+                        <svg class="w-5 h-5 text-white ${isCompleted ? '' : 'hidden'}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                    </div>
+                    <div class="flex-grow">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-[10px] font-black text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md" dir="ltr">${task.time}</span>
+                            ${task.important ? '<span class="text-[9px] font-bold bg-red-500 text-white px-2 py-0.5 rounded-full animate-pulse">خیلی مهم</span>' : ''}
+                        </div>
+                        <h3 class="font-bold text-gray-800 transition-all ${isCompleted ? 'checked-text' : ''}" id="title-${index}">${task.title}</h3>
+                        ${task.desc ? `<p class="text-[11px] text-gray-500 mt-0.5 font-medium transition-all ${isCompleted ? 'checked-text' : ''}" id="desc-${index}">${task.desc}</p>` : ''}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            updateProgress();
+        }
+
+        function toggleTask(index) {
+            if (completedTasks.has(index)) {
+                completedTasks.delete(index);
+            } else {
+                completedTasks.add(index);
+            }
+            init(); // Re-render to apply classes properly
+        }
+
+        function updateProgress() {
+            const percent = Math.round((completedTasks.size / tasks.length) * 100);
+            const offset = circumference - (percent / 100) * circumference;
+            progressCircle.style.strokeDashoffset = offset;
+            progressText.innerText = `${percent}٪`;
+
+            const messages = [
+                { limit: 0, msg: "آماده‌ای برای شروع؟ 🚀" },
+                { limit: 25, msg: "شروع فوق‌العاده‌ای بود! 💪" },
+                { limit: 50, msg: "نصف راه رو رفتی، عالیه! ✨" },
+                { limit: 75, msg: "داری به هدف نزدیک میشی! 🔥" },
+                { limit: 99, msg: "فقط یک قدم دیگه مونده... 🏁" },
+                { limit: 100, msg: "تبریک! تو قهرمانی 🏆" }
+            ];
+
+            const status = messages.reverse().find(m => percent >= m.limit);
+            statusMessage.innerText = status.msg;
+        }
+
+        function resetApp() {
+            if(confirm("آیا مطمئنی که می‌خواهی پیشرفتت رو پاک کنی؟")) {
+                completedTasks.clear();
+                init();
+            }
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
